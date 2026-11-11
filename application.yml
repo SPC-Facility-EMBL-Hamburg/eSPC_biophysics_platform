@@ -1,7 +1,7 @@
 proxy:
   title: SPC apps
-  template-path: /home/os/eSPC_biophysics_platform/templates/custom
-  favicon-path:  /home/os/eSPC_biophysics_platform/custom/favicon.png
+  template-path: /home/cschuster/Projects/eSPC_biophysics_platform/templates/custom
+  favicon-path:  /home/cschuster/Projects/eSPC_biophysics_platform/custom/favicon.png
   landing-page: /
   heartbeat-rate: 10000
   heartbeat-timeout: 60000

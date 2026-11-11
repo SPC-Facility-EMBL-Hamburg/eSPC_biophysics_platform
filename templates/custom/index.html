@@ -2,6 +2,13 @@
 <html lang="en" class="vf-no-js" xmlns:th="http://www.thymeleaf.org"
   xmlns:sec="http://www.thymeleaf.org/thymeleaf-extras-springsecurity4">
 <head>
+
+  <script
+	src="https://challenges.cloudflare.com/turnstile/v0/api.js"
+	async
+	defer
+  ></script>
+
   <script>
   // Detect if JS is on and swap vf-no-js for vf-js on the html element
   (function(H){H.className=H.className.replace(/\bvf-no-js\b/,'vf-js')})(document.documentElement);
@@ -143,7 +150,55 @@
       <!-- <p class="vf-intro__text">Extra text.</p> -->
     </div>
   </section>
-              
+
+  <div class="cf-turnstile"
+     data-sitekey="0x4AAAAAAF6HKmIuFnH81MxS"
+     data-error-callback="onTurnstileError"
+     data-callback="onTurnstileSuccess"
+     data-action="platform_entry"></div>
+
+  <script>
+  function onTurnstileError(code) {
+  console.error("Turnstile client error:", code);
+  }
+  </script>
+
+  <script>
+  async function onTurnstileSuccess(token) {
+    const response = await fetch("/turnstile/verify", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      credentials: "include",
+      body: JSON.stringify({ token })
+    });
+
+    if (response.ok) {
+      console.log("Token verified; session cookie set.");
+    } else {
+      console.error("Verification failed:", await response.text());
+      turnstile.reset();
+    }
+  }
+  </script>
+
+<script>
+window.onTurnstileSuccess = async function (token) {
+  console.log("Turnstile callback fired");
+
+  try {
+    const response = await fetch("http://localhost:8001/turnstile/verify", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      credentials: "include",
+      body: JSON.stringify({ token })
+    });
+
+    console.log("Verifier response:", response.status, await response.text());
+  } catch (error) {
+    console.error("Verifier request failed:", error);
+  }
+};
+</script>
 
   <section class="embl-grid">
     <div class="vf-section-header">
