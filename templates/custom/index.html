@@ -158,42 +158,27 @@
      data-action="platform_entry"></div>
 
   <script>
-  function onTurnstileError(code) {
+window.onTurnstileError = function (code) {
   console.error("Turnstile client error:", code);
-  }
-  </script>
+};
 
-  <script>
-  async function onTurnstileSuccess(token) {
+window.onTurnstileSuccess = async function (token) {
+  try {
     const response = await fetch("/turnstile/verify", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      credentials: "include",
+      credentials: "same-origin",
       body: JSON.stringify({ token })
     });
+
+    const result = await response.text();
 
     if (response.ok) {
       console.log("Token verified; session cookie set.");
     } else {
-      console.error("Verification failed:", await response.text());
+      console.error("Verification failed:", response.status, result);
       turnstile.reset();
     }
-  }
-  </script>
-
-<script>
-window.onTurnstileSuccess = async function (token) {
-  console.log("Turnstile callback fired");
-
-  try {
-    const response = await fetch("http://localhost:8001/turnstile/verify", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      credentials: "include",
-      body: JSON.stringify({ token })
-    });
-
-    console.log("Verifier response:", response.status, await response.text());
   } catch (error) {
     console.error("Verifier request failed:", error);
   }
