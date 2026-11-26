@@ -3,6 +3,9 @@
   xmlns:sec="http://www.thymeleaf.org/thymeleaf-extras-springsecurity4">
 <head>
 
+  <!--
+  Load the Cloudflare Turnstile script asynchronously and defer its execution until after the HTML document has been parsed.
+  This script is used for bot detection and user verification on the eSPC platform. -->
   <script
 	src="https://challenges.cloudflare.com/turnstile/v0/api.js"
 	async
@@ -151,38 +154,41 @@
     </div>
   </section>
 
+  <!-- Place the widget for the Cloudflare Turnstile in the body of your HTML where you want it to appear.
+       When widget is rendered, it will automatically request a challenge and a token from the Turnstile service. -->
   <div class="cf-turnstile"
      data-sitekey="0x4AAAAAAF6HKmIuFnH81MxS"
      data-error-callback="onTurnstileError"
      data-callback="onTurnstileSuccess"
      data-action="platform_entry"></div>
 
-  <script>
-window.onTurnstileError = function (code) {
-  console.error("Turnstile client error:", code);
-};
+<!-- Return the result of the challenge, and the token if it is there -->
+<script>
+  window.onTurnstileError = function (code) {
+    console.error("Turnstile client error:", code);
+  };
 
-window.onTurnstileSuccess = async function (token) {
-  try {
-    const response = await fetch("/turnstile/verify", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      credentials: "same-origin",
-      body: JSON.stringify({ token })
-    });
+  window.onTurnstileSuccess = async function (token) {
+    try {
+      const response = await fetch("/turnstile/verify", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "same-origin",
+        body: JSON.stringify({ token })
+      });
 
-    const result = await response.text();
+      const result = await response.text();
 
-    if (response.ok) {
-      console.log("Token verified; session cookie set.");
-    } else {
-      console.error("Verification failed:", response.status, result);
-      turnstile.reset();
+      if (response.ok) {
+        console.log("Token verified; session cookie set.");
+      } else {
+        console.error("Verification failed:", response.status, result);
+        turnstile.reset();
+      }
+    } catch (error) {
+      console.error("Verifier request failed:", error);
     }
-  } catch (error) {
-    console.error("Verifier request failed:", error);
-  }
-};
+  };
 </script>
 
   <section class="embl-grid">
