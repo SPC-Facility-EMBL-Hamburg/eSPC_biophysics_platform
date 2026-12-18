@@ -45,6 +45,7 @@ proxy:
       display-name: ChiraKit
       container-cmd: ["R", "-e", "shiny::runApp('/home/shiny/ChiraKit')"]
       container-image: chirakit
+      
 
     - id: kingenie
       display-name: KinGenie
